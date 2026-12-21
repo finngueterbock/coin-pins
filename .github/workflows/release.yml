@@ -1,0 +1,56 @@
+# Builds the signed app and publishes it as a GitHub release whenever a version tag is pushed:
+#   git tag v1.0.0 && git push origin v1.0.0
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the version and signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.COIN_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.COIN_STORE_PASSWORD }}
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]{1,3}\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+            echo "::error::Tags must look like v1.2.3, not $GITHUB_REF_NAME"
+            exit 1
+          fi
+          # Without a key Gradle would quietly use a throwaway one, and phones couldn't take updates.
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::error::Add the COIN_KEYSTORE_B64 and COIN_STORE_PASSWORD repo secrets first"
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/coin-pins.jks"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build the app
+        env:
+          ORG_GRADLE_PROJECT_coinStoreFile: ${{ runner.temp }}/coin-pins.jks
+          ORG_GRADLE_PROJECT_coinStorePassword: ${{ secrets.COIN_STORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_coinKeyAlias: coinpins
+          ORG_GRADLE_PROJECT_coinKeyPassword: ${{ secrets.COIN_STORE_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon assembleRelease -PcoinDebug=false -PcoinVersion="${GITHUB_REF_NAME#v}"
+          cp app/build/outputs/apk/release/app-release.apk coin-pins.apk
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" coin-pins.apk --verify-tag \
+            --title "coin pins ${GITHUB_REF_NAME#v}" \
+            --notes "To install or update, open this page on your phone and tap **coin-pins.apk** below."

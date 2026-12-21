@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "test": "./run.sh" },
+  "devDependencies": { "jsdom": "^24.1.3" }
+}
