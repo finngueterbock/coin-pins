@@ -4,15 +4,15 @@
 
 Pinterest for Android, without the ads.
 
-It opens the normal Pinterest website inside an app and takes out the clutter, so you keep your own account, boards and saved pins.
+Due to the interests of greedy businessmen, Pinterest is now approximately 50% ads. In my testing across ten random searches, 676 of 1,328 results were ads, while on the home feed it was about 1 in 5.
+
+This app simply opens the normal Pinterest website inside an app and takes out all the rubbish. Account logins still work.
 
 <p>
   <img src="docs/search.jpg" width="32%" alt="Searching for kitchen, with no ads in the results">
   <img src="docs/pin.jpg" width="32%" alt="A pin opened in coin pins">
   <img src="docs/pin-2.jpg" width="32%" alt="Another pin opened in coin pins">
 </p>
-
-**How many ads?** I counted on my own account in December 2026. Across ten random searches, 676 of 1,328 results were ads: over half. On the home feed it was about 1 in 5.
 
 ## What it does
 
